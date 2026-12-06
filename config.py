@@ -23,11 +23,8 @@ def load_config() -> Config:
     if not bot_token:
         raise ValueError("BOT_TOKEN .env faylida ko'rsatilmagan!")
 
-    if not creator_id:
-        raise ValueError("CREATOR_ID .env faylida ko'rsatilmagan!")
-
     if not creator_id.isdigit():
-        raise ValueError("CREATOR_ID faqat raqamlardan iborat bo'lishi kerak!")
+        raise ValueError("CREATOR_ID noto'g'ri yoki ko'rsatilmagan!")
 
     database_path = os.getenv(
         "DATABASE_PATH",
@@ -48,4 +45,4 @@ def load_config() -> Config:
         ).strip(),
         database_path=database_path
     )
-  
+    
