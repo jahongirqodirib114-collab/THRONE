@@ -11,6 +11,7 @@ class Role:
     emoji: str
     description: str
     actions: tuple[str, ...] = ()
+    partner_group: Optional[str] = None
 
 
 FACTIONS = {
@@ -20,8 +21,20 @@ FACTIONS = {
 }
 
 
-ROLES = {
+# O'zaro sheriklik guruhlari.
+# Bir guruhdagi rollar bir-birini taniydi.
+PARTNERSHIP_GROUPS = {
+    "soya_allies": (
+        "sauron",
+        "angmar",
+        "azog",
+        "bolg",
+        "shadow_watcher",
+    ),
+}
 
+
+ROLES = {
     # ==========================================
     # KRON — 8 TA ROL
     # ==========================================
@@ -35,7 +48,7 @@ ROLES = {
             "Har kecha ikkita harakatdan bittasini tanlaydi: "
             "bir o'yinchini tekshirish yoki o'ldirish. "
             "Bir kechada faqat bitta harakatni bajaradi. "
-            "Bir harakatni tanlagach, ikkinchisi shu kecha yopiladi."
+            "Birini tanlagach, ikkinchisi shu kecha yopiladi."
         ),
         actions=("inspect", "kill"),
     ),
@@ -46,8 +59,8 @@ ROLES = {
         faction="KRON",
         emoji="👸",
         description=(
-            "Har kecha bitta o'yinchini tanlaydi va unga "
-            "500 Oltin yuboradi."
+            "Har kecha bitta o'yinchini tanlaydi "
+            "va unga 500 Oltin yuboradi."
         ),
         actions=("send_gold",),
     ),
@@ -71,7 +84,7 @@ ROLES = {
         emoji="📜",
         description=(
             "Har kecha Shohga kimni nishonga olish bo'yicha "
-            "maslahat beradi. Yakuniy qarorni Shohning o'zi qabul qiladi."
+            "maslahat beradi. Yakuniy qarorni Shoh qabul qiladi."
         ),
         actions=("advise_king",),
     ),
@@ -83,8 +96,7 @@ ROLES = {
         emoji="🛡️",
         description=(
             "Har kecha Shohni himoya qiladi. "
-            "Uning himoyasi mutlaq emas va barcha hujumlarni "
-            "to'xtata olmaydi."
+            "Himoyasi mutlaq emas va barcha hujumlarni to'xtata olmaydi."
         ),
         actions=("protect_king",),
     ),
@@ -107,8 +119,8 @@ ROLES = {
         faction="KRON",
         emoji="⚔️",
         description=(
-            "KRON fraksiyasiga mansub ritsar. "
-            "Maxsus harakatining tafsiloti tasdiqlanmagan."
+            "KRON fraksiyasining ritsari. "
+            "Maxsus harakatining tafsiloti hozircha aniqlanmagan."
         ),
     ),
 
@@ -119,8 +131,7 @@ ROLES = {
         emoji="👤",
         description=(
             "Maxsus tungi qobiliyatga ega emas. "
-            "Kunduzgi muhokama va ovoz berishda qatnashib, "
-            "KRON g'alabasi uchun kurashadi."
+            "Kunduzgi muhokama va ovoz berishda qatnashadi."
         ),
     ),
 
@@ -134,11 +145,12 @@ ROLES = {
         faction="SOYA",
         emoji="👁️‍🗨️",
         description=(
-            "Sauron tirik ekan, SOYA hujumining nishonini "
+            "Sauron tirik bo'lsa, SOYA hujumining nishonini "
             "faqat Sauron tanlaydi. U halok bo'lsa, "
             "hujum huquqi navbatdagi tirik rahbarga o'tadi."
         ),
         actions=("shadow_attack",),
+        partner_group="soya_allies",
     ),
 
     "angmar": Role(
@@ -147,10 +159,11 @@ ROLES = {
         faction="SOYA",
         emoji="🥶",
         description=(
-            "Sauron tirikligida SOYA jamoasiga qo'shimcha ovoz beradi. "
+            "Sauron tirikligida qo'shimcha ovoz beradi. "
             "Sauron halok bo'lsa, hujum huquqini egallaydi."
         ),
-        actions=("extra_vote", "shadow_attack"),
+        actions=("extra_vote",),
+        partner_group="soya_allies",
     ),
 
     "azog": Role(
@@ -159,10 +172,11 @@ ROLES = {
         faction="SOYA",
         emoji="👹",
         description=(
-            "Sauron tirikligida SOYA jamoasiga qo'shimcha ovoz beradi. "
+            "Sauron tirikligida qo'shimcha ovoz beradi. "
             "Sauron va Angmar halok bo'lsa, hujum huquqini egallaydi."
         ),
-        actions=("extra_vote", "shadow_attack"),
+        actions=("extra_vote",),
+        partner_group="soya_allies",
     ),
 
     "bolg": Role(
@@ -171,11 +185,12 @@ ROLES = {
         faction="SOYA",
         emoji="🪓",
         description=(
-            "Sauron tirikligida SOYA jamoasiga qo'shimcha ovoz beradi. "
+            "Sauron tirikligida qo'shimcha ovoz beradi. "
             "Sauron, Angmar va Azog halok bo'lsa, "
             "hujum huquqini egallaydi."
         ),
-        actions=("extra_vote", "shadow_attack"),
+        actions=("extra_vote",),
+        partner_group="soya_allies",
     ),
 
     "shadow_watcher": Role(
@@ -186,11 +201,12 @@ ROLES = {
         description=(
             "Har kecha bitta o'yinchini tanlaydi. "
             "Tanlangan o'yinchining oldiga kimdir kelgan-kelmaganini "
-            "biladi. Agar tashrif bo'lgan bo'lsa, tashrif buyurgan "
-            "shaxsning kimligini emas, faqat uning rolini aniqlaydi. "
-            "Natija faqat Soya kuzatuvchisiga maxfiy yuboriladi."
+            "biladi. Tashrif bo'lsa, tashrif buyurgan shaxsning "
+            "kimligini emas, faqat rolini aniqlaydi. "
+            "Natija faqat unga maxfiy yuboriladi."
         ),
         actions=("watch",),
+        partner_group="soya_allies",
     ),
 
     "false_ambassador": Role(
@@ -199,10 +215,10 @@ ROLES = {
         faction="SOYA",
         emoji="🎭",
         description=(
-            "Tekshiruv vaqtida o'zining haqiqiy rolini yashirib, "
-            "tekshiruvchiga soxta rol ko'rsatadi."
+            "SOYA fraksiyasining maxsus roli. "
+            "Tekshiruvga oid vazifasining to'liq tafsiloti "
+            "alohida tasdiqlanishi kerak."
         ),
-        actions=("false_identity",),
     ),
 
     "trail_remover": Role(
@@ -211,10 +227,10 @@ ROLES = {
         faction="SOYA",
         emoji="🌫️",
         description=(
-            "SOYA hujumidan keyin hujum izlarini yo'qotadi, "
-            "natijada hujumga oid izlarni aniqlash qiyinlashadi."
+            "SOYA fraksiyasining maxsus roli. "
+            "Izlarni yo'qotish vazifasining to'liq tafsiloti "
+            "alohida tasdiqlanishi kerak."
         ),
-        actions=("remove_traces",),
     ),
 
     # ==========================================
@@ -229,7 +245,6 @@ ROLES = {
         description=(
             "Har kecha bitta o'yinchini nishonga oladi "
             "va unga suiqasd uyushtiradi. "
-            "YAKKA fraksiyasida mustaqil o'ynaydi. "
             "Boshqa YAKKA rollari bilan sherik emas."
         ),
         actions=("attack",),
@@ -241,11 +256,10 @@ ROLES = {
         faction="YAKKA",
         emoji="🍲",
         description=(
-            "Oshpaz tanlangan o'yinchining oldiga boradi "
-            "va unga uchta taom taklif qiladi. "
-            "Taomlardan biri zaharlangan bo'lishi mumkin. "
-            "Oshpaz qaysi taom zaharlanganini tanlamaydi. "
-            "Tanlangan o'yinchi taomlardan birini tanlaydi."
+            "Tanlangan o'yinchining oldiga boradi va unga "
+            "uchta taom taklif qiladi. Taomlardan biri zaharlangan "
+            "bo'lishi mumkin. Oshpaz qaysi taom zaharlanganini "
+            "tanlamaydi. Tanlangan o'yinchi taomlardan birini tanlaydi."
         ),
         actions=("serve_food",),
     ),
@@ -256,9 +270,8 @@ ROLES = {
         faction="YAKKA",
         emoji="🥷",
         description=(
-            "Har kecha bitta o'yinchini tanlab, undan "
-            "250 Oltin o'g'irlaydi. O'g'irlangan Oltin "
-            "O'g'rining hisobiga o'tkaziladi."
+            "Bitta o'yinchini tanlab, undan Oltin o'g'irlaydi. "
+            "O'g'irlangan Oltin O'g'rining hisobiga o'tkaziladi."
         ),
         actions=("steal_gold",),
     ),
@@ -269,9 +282,8 @@ ROLES = {
         faction="YAKKA",
         emoji="💰",
         description=(
-            "Har kecha bitta o'yinchini tanlab, undan "
-            "250 Oltin soliq yig'adi. Yig'ilgan Oltin "
-            "Xazinachining hisobiga o'tkaziladi."
+            "Bitta o'yinchini tanlab, undan soliq yig'adi. "
+            "Yig'ilgan Oltin Xazinachining hisobiga o'tkaziladi."
         ),
         actions=("collect_tax",),
     ),
@@ -307,11 +319,10 @@ def get_role(role_key: str) -> Optional[Role]:
 
 
 def get_roles_by_faction(faction: str) -> list[Role]:
-    faction = faction.upper()
     return [
         role
         for role in ROLES.values()
-        if role.faction == faction
+        if role.faction == faction.upper()
     ]
 
 
@@ -326,8 +337,20 @@ def get_soya_leader(alive_roles: list[str]) -> Optional[str]:
     for leader in SOYA_LEADERS:
         if leader in alive_roles:
             return leader
-
     return None
+
+
+def get_partners(role_key: str) -> list[str]:
+    role = get_role(role_key)
+
+    if role is None or role.partner_group is None:
+        return []
+
+    return [
+        partner
+        for partner in PARTNERSHIP_GROUPS[role.partner_group]
+        if partner != role_key
+    ]
 
 
 def get_role_emoji_defaults() -> dict[str, str]:
@@ -350,5 +373,13 @@ def validate_roles() -> bool:
     for faction, count in expected.items():
         if get_role_count(faction) != count:
             return False
+
+    for group_name, members in PARTNERSHIP_GROUPS.items():
+        for member in members:
+            if member not in ROLES:
+                return False
+
+            if ROLES[member].partner_group != group_name:
+                return False
 
     return True
