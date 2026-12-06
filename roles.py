@@ -1,46 +1,38 @@
 
 """
-THRONE — Rollar tizimi
+THRONE — 19 ta rol
 
-KRON: 8 ta rol
-SOYA: 7 ta rol
-YAKKA: 4 ta rol
+KRON: 8
+SOYA: 7
+YAKKA: 4
 
-Jami: 19 ta rol.
+Mexanika holatlari:
+confirmed — tasdiqlangan qoida
+historical — eski suhbatda qayd etilgan, yakuniyligi noaniq
 """
 
 FACTIONS = {
-    "KRON": {
-        "name": "KRON",
-        "emoji_key": "faction.kron",
-    },
-    "SOYA": {
-        "name": "SOYA",
-        "emoji_key": "faction.soya",
-    },
-    "YAKKA": {
-        "name": "YAKKA",
-        "emoji_key": "faction.yakka",
-    },
+    "KRON": {"name": "KRON", "emoji_key": "faction.kron"},
+    "SOYA": {"name": "SOYA", "emoji_key": "faction.soya"},
+    "YAKKA": {"name": "YAKKA", "emoji_key": "faction.yakka"},
 }
 
 
 ROLES = {
 
-    # ==================================================
-    # KRON — 8 TA ROL
-    # ==================================================
+    # =============== KRON — 8 ===============
 
     "king": {
         "name": "Shoh",
         "faction": "KRON",
         "emoji_key": "role.king",
         "description": (
-            "Shoh har kecha ikkita harakatdan bittasini tanlaydi: "
-            "bir o‘yinchini tekshirish yoki o‘ldirish. "
-            "Bir kechada faqat bitta harakatni bajarishi mumkin. "
-            "Birini tanlagach, ikkinchisi shu kecha uchun yopiladi."
+            "Har kecha bitta o‘yinchini tekshirish yoki "
+            "bitta o‘yinchini o‘ldirishdan birini tanlaydi. "
+            "Bir kechada faqat bitta harakat bajaradi. "
+            "Birini tanlagach, ikkinchisi yopiladi."
         ),
+        "mechanics_status": "confirmed",
         "actions": ["inspect", "kill"],
     },
 
@@ -49,9 +41,11 @@ ROLES = {
         "faction": "KRON",
         "emoji_key": "role.prince",
         "description": (
-            "Shoh halok bo‘lsa, Shahzoda taxtni egallaydi "
-            "va Shohning tekshirish qobiliyatini meros oladi."
+            "Shohning vorisi. Shoh halok bo‘lsa, Shahzoda "
+            "uning o‘rnini egallaydi va Shohning tekshirish "
+            "qobiliyatini meros oladi."
         ),
+        "mechanics_status": "confirmed",
         "actions": ["inherit_king_inspection"],
     },
 
@@ -60,10 +54,12 @@ ROLES = {
         "faction": "KRON",
         "emoji_key": "role.vizier",
         "description": (
-            "Vazirning batafsil vazifasi mavjud loyiha yozuvlarida "
-            "hozircha tiklanmagan."
+            "Har ikki kechada bir marta KRON a'zosini "
+            "tekshirishi haqidagi mexanika eski suhbatda qayd etilgan."
         ),
-        "actions": [],
+        "mechanics_status": "historical",
+        "actions": ["inspect_kron"],
+        "cooldown_nights": 2,
     },
 
     "commander": {
@@ -71,10 +67,10 @@ ROLES = {
         "faction": "KRON",
         "emoji_key": "role.commander",
         "description": (
-            "Bosh qo‘mondon tunda Shohni himoya qiladi. "
-            "Uning himoyasi mutlaq emas va barcha hujumlarni "
-            "to‘xtata olmaydi."
+            "Tunda Shohni himoya qiladi. Himoyasi mutlaq emas, "
+            "barcha hujumlarni to‘xtata olmaydi."
         ),
+        "mechanics_status": "confirmed",
         "actions": ["protect_king"],
     },
 
@@ -83,8 +79,9 @@ ROLES = {
         "faction": "KRON",
         "emoji_key": "role.queen",
         "description": (
-            "Malika har kecha bitta o‘yinchiga 500 Gold yuboradi."
+            "Har kecha bitta o‘yinchiga 500 Oltin yuboradi."
         ),
+        "mechanics_status": "historical",
         "actions": ["send_gold"],
         "gold_amount": 500,
     },
@@ -94,10 +91,11 @@ ROLES = {
         "faction": "KRON",
         "emoji_key": "role.spy",
         "description": (
-            "Ayg‘oqchining batafsil vazifasi mavjud loyiha "
-            "yozuvlarida hozircha tiklanmagan."
+            "Tanlangan o‘yinchi o‘z qobiliyatidan foydalanganmi "
+            "yoki yo‘qmi, shuni aniqlaydi."
         ),
-        "actions": [],
+        "mechanics_status": "historical",
+        "actions": ["check_ability_usage"],
     },
 
     "knight": {
@@ -105,10 +103,12 @@ ROLES = {
         "faction": "KRON",
         "emoji_key": "role.knight",
         "description": (
-            "Ritsarning batafsil vazifasi mavjud loyiha "
-            "yozuvlarida hozircha tiklanmagan."
+            "Bir hujumdan bir marta omon qolishi haqidagi "
+            "mexanika eski suhbatda qayd etilgan."
         ),
-        "actions": [],
+        "mechanics_status": "historical",
+        "actions": ["survive_one_attack"],
+        "survival_uses": 1,
     },
 
     "civilian": {
@@ -116,25 +116,25 @@ ROLES = {
         "faction": "KRON",
         "emoji_key": "role.civilian",
         "description": (
-            "Tinch aholi kunduzgi muhokama va ovoz berishda "
-            "qatnashadi. Tunda maxsus harakat bajarmaydi."
+            "Kunduzgi muhokama va ovoz berishda qatnashadi. "
+            "Tunda maxsus harakat bajarmaydi."
         ),
+        "mechanics_status": "confirmed",
         "actions": [],
     },
 
 
-    # ==================================================
-    # SOYA — 7 TA ROL
-    # ==================================================
+    # =============== SOYA — 7 ===============
 
     "sauron": {
         "name": "Sauron",
         "faction": "SOYA",
         "emoji_key": "role.sauron",
         "description": (
-            "Sauron tirik bo‘lsa, SOYA hujumida nishonni "
-            "faqat uning o‘zi tanlaydi."
+            "Tirik bo‘lsa, SOYA hujumi uchun nishonni "
+            "faqat Sauron tanlaydi."
         ),
+        "mechanics_status": "confirmed",
         "actions": ["choose_shadow_target"],
         "attack_priority": 1,
     },
@@ -144,10 +144,11 @@ ROLES = {
         "faction": "SOYA",
         "emoji_key": "role.angmar",
         "description": (
-            "Sauron tirikligida SOYA hujumiga qo‘shimcha ovoz beradi. "
+            "Sauron tirikligida qo‘shimcha ovoz beradi. "
             "Sauron halok bo‘lsa, hujum huquqi Angmarga o‘tadi."
         ),
-        "actions": ["shadow_extra_vote", "shadow_attack_if_leader"],
+        "mechanics_status": "confirmed",
+        "actions": ["shadow_extra_vote", "lead_shadow_attack"],
         "attack_priority": 2,
     },
 
@@ -156,10 +157,11 @@ ROLES = {
         "faction": "SOYA",
         "emoji_key": "role.azog",
         "description": (
-            "Sauron tirikligida SOYA hujumiga qo‘shimcha ovoz beradi. "
+            "Sauron tirikligida qo‘shimcha ovoz beradi. "
             "Angmar ham halok bo‘lsa, hujum huquqi Azogga o‘tadi."
         ),
-        "actions": ["shadow_extra_vote", "shadow_attack_if_leader"],
+        "mechanics_status": "confirmed",
+        "actions": ["shadow_extra_vote", "lead_shadow_attack"],
         "attack_priority": 3,
     },
 
@@ -168,11 +170,12 @@ ROLES = {
         "faction": "SOYA",
         "emoji_key": "role.bolg",
         "description": (
-            "Sauron tirikligida SOYA hujumiga qo‘shimcha ovoz beradi. "
+            "Sauron tirikligida qo‘shimcha ovoz beradi. "
             "Sauron, Angmar va Azog halok bo‘lsa, "
             "hujum huquqi Bolgga o‘tadi."
         ),
-        "actions": ["shadow_extra_vote", "shadow_attack_if_leader"],
+        "mechanics_status": "confirmed",
+        "actions": ["shadow_extra_vote", "lead_shadow_attack"],
         "attack_priority": 4,
     },
 
@@ -182,11 +185,12 @@ ROLES = {
         "emoji_key": "role.shadow_watcher",
         "description": (
             "Har kecha bitta o‘yinchini tanlaydi. "
-            "Tanlangan o‘yinchining oldiga kimdir kelgan-kelmaganini "
-            "biladi. Agar tashrif bo‘lsa, tashrif buyurgan shaxsning "
-            "kimligini emas, faqat uning rolini aniqlaydi. "
-            "Natija faqat Soya kuzatuvchisiga maxfiy yuboriladi."
+            "Uning oldiga kimdir kelgan-kelmaganini biladi. "
+            "Tashrif bo‘lsa, tashrif buyurgan shaxsning "
+            "kimligini emas, faqat rolini aniqlaydi. "
+            "Natija faqat unga maxfiy yuboriladi."
         ),
+        "mechanics_status": "confirmed",
         "actions": ["observe_visitors"],
     },
 
@@ -195,9 +199,10 @@ ROLES = {
         "faction": "SOYA",
         "emoji_key": "role.false_ambassador",
         "description": (
-            "Tekshiruvchi o‘yinchiga o‘zining haqiqiy rolini "
-            "emas, soxta rolini ko‘rsatadi."
+            "Tekshiruv vaqtida o‘zining haqiqiy rolini emas, "
+            "soxta rolini ko‘rsatadi."
         ),
+        "mechanics_status": "confirmed",
         "actions": ["hide_true_role"],
     },
 
@@ -206,26 +211,25 @@ ROLES = {
         "faction": "SOYA",
         "emoji_key": "role.trail_remover",
         "description": (
-            "Iz yo‘qotuvchining batafsil vazifasi mavjud loyiha "
-            "yozuvlarida hozircha tiklanmagan."
+            "SOYA hujumidan keyin hujum izini yashiradi."
         ),
-        "actions": [],
+        "mechanics_status": "historical",
+        "actions": ["hide_attack_trail"],
     },
 
 
-    # ==================================================
-    # YAKKA — 4 TA ROL
-    # ==================================================
+    # =============== YAKKA — 4 ===============
 
     "hitman": {
         "name": "Yollanma qotil",
         "faction": "YAKKA",
         "emoji_key": "role.hitman",
         "description": (
-            "Yollanma qotilning batafsil vazifasi mavjud loyiha "
-            "yozuvlarida hozircha tiklanmagan."
+            "Har kecha bitta o‘yinchiga hujum qiladi. "
+            "Agar nishon himoyalanmagan bo‘lsa, halok bo‘ladi."
         ),
-        "actions": [],
+        "mechanics_status": "historical",
+        "actions": ["attack"],
     },
 
     "cook": {
@@ -233,13 +237,16 @@ ROLES = {
         "faction": "YAKKA",
         "emoji_key": "role.cook",
         "description": (
-            "Oshpaz tanlagan o‘yinchiga uchta taom taklif qiladi. "
-            "Ulardan bittasi tasodifiy zaharlangan bo‘ladi. "
+            "Tanlangan o‘yinchiga uchta taom taklif qiladi. "
+            "Ulardan biri zaharlangan bo‘ladi. "
             "Oshpaz qaysi taom zaharli ekanini bilmaydi "
-            "va uni o‘zi tanlamaydi. Taomlardan birini "
-            "tanlangan o‘yinchi tanlaydi."
+            "va tanlamaydi. Taomlardan birini mehmon tanlaydi. "
+            "Zahar keyingi tong ta'sir qilishi haqidagi qoida "
+            "ham eski suhbatda muhokama qilingan."
         ),
+        "mechanics_status": "historical",
         "actions": ["serve_three_dishes"],
+        "dish_count": 3,
     },
 
     "thief": {
@@ -247,10 +254,12 @@ ROLES = {
         "faction": "YAKKA",
         "emoji_key": "role.thief",
         "description": (
-            "O‘g‘rining batafsil vazifasi mavjud loyiha "
-            "yozuvlarida hozircha tiklanmagan."
+            "Har kecha bitta o‘yinchidan 250 Oltin o‘g‘irlaydi. "
+            "Nishonda yetarli Oltin bo‘lmasa, o‘g‘irlik amalga oshmaydi."
         ),
-        "actions": [],
+        "mechanics_status": "historical",
+        "actions": ["steal_gold"],
+        "gold_amount": 250,
     },
 
     "treasurer": {
@@ -258,18 +267,16 @@ ROLES = {
         "faction": "YAKKA",
         "emoji_key": "role.treasurer",
         "description": (
-            "Xazinachining batafsil vazifasi mavjud loyiha "
-            "yozuvlarida hozircha tiklanmagan."
+            "Har kecha bitta o‘yinchidan 250 Oltin soliq yig‘adi."
         ),
-        "actions": [],
+        "mechanics_status": "historical",
+        "actions": ["collect_tax"],
+        "gold_amount": 250,
     },
 }
 
 
-# ======================================================
-# SOYA HUJUMI QOIDALARI
-# ======================================================
-
+# SOYA HUJUMI USTUVORLIGI
 SOYA_LEADERS = [
     "sauron",
     "angmar",
@@ -280,20 +287,16 @@ SOYA_LEADERS = [
 
 SOYA_ATTACK_RULES = {
     "sauron_alive": (
-        "Sauron tirik bo‘lsa, hujum nishonini faqat Sauron tanlaydi. "
+        "Sauron tirik bo‘lsa, nishonni faqat Sauron tanlaydi. "
         "Angmar, Azog va Bolg qo‘shimcha ovoz beradi."
     ),
     "leader_order": SOYA_LEADERS,
     "transfer_rule": (
-        "Sauron halok bo‘lsa, hujum huquqi navbat bilan "
-        "keyingi tirik rahbarga o‘tadi."
+        "Sauron halok bo‘lsa, hujum huquqi Angmar, "
+        "Azog va Bolg tartibida keyingi tirik rahbarga o‘tadi."
     ),
 }
 
-
-# ======================================================
-# UMUMIY O‘YIN QOIDALARI
-# ======================================================
 
 GENERAL_RULES = {
     "night_death_role_reveal": (
@@ -301,14 +304,10 @@ GENERAL_RULES = {
     ),
     "dead_player_actions": (
         "Halok bo‘lgan o‘yinchi o‘yin tugaguncha "
-        "o‘yin harakatlari va ovoz berishda qatnashmaydi."
+        "harakat va ovoz berishda qatnashmaydi."
     ),
 }
 
-
-# ======================================================
-# YORDAMCHI FUNKSIYALAR
-# ======================================================
 
 def get_role(role_id: str):
     return ROLES.get(role_id)
@@ -330,24 +329,19 @@ def get_role_count() -> dict:
 
 
 def get_soya_leader(alive_roles: list[str]):
-    """SOYA ichidan hujum huquqiga ega tirik rahbarni topadi."""
-
     for role_id in SOYA_LEADERS:
         if role_id in alive_roles:
             return role_id
-
     return None
 
 
 def validate_roles() -> bool:
-    expected = {
-        "KRON": 8,
-        "SOYA": 7,
-        "YAKKA": 4,
-    }
-
     return (
         len(ROLES) == 19
-        and get_role_count() == expected
-)
-  
+        and get_role_count() == {
+            "KRON": 8,
+            "SOYA": 7,
+            "YAKKA": 4,
+        }
+    )
+    
