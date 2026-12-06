@@ -7,6 +7,8 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
 from config import load_config
+from database import init_db
+from handlers.start import router as start_router
 
 
 async def main():
@@ -17,6 +19,8 @@ async def main():
 
     config = load_config()
 
+    await init_db(config.database_path)
+
     bot = Bot(
         token=config.bot_token,
         default=DefaultBotProperties(
@@ -25,8 +29,9 @@ async def main():
     )
 
     dp = Dispatcher()
+    dp.include_router(start_router)
 
-    logging.info("THRONE bot ishga tushmoqda...")
+    logging.info("THRONE bot ishga tushdi!")
 
     try:
         await dp.start_polling(bot)
@@ -36,4 +41,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-  
+    
