@@ -5,7 +5,11 @@ from aiogram.types import Message, CallbackQuery
 from aiogram.exceptions import TelegramBadRequest
 
 from config import load_config
-from database import create_user
+from database import (
+    create_user,
+    get_user,
+    set_user_gender,
+)
 from keyboards import (
     subscription_keyboard,
     gender_keyboard,
@@ -22,24 +26,50 @@ async def is_subscribed(bot, user_id: int) -> bool:
             chat_id=config.official_channel,
             user_id=user_id
         )
-        return member.status in ("member", "administrator", "creator")
+
+        return (
+            member.status in ("member", "administrator", "creator")
+            or (
+                member.status == "restricted"
+                and member.is_member
+            )
+        )
+
     except TelegramBadRequest:
         return False
 
 
-@router.message(CommandStart())
-async def start_handler(message: Message):
-    await create_user(
+async def show_next_step(message: Message, user_id: int):
+    user = await get_user(
         config.database_path,
-        message.from_user.id,
-        message.from_user.username,
-        message.from_user.first_name
+        user_id
     )
 
-    if not await is_subscribed(
-        message.bot,
-        message.from_user.id
-    ):
+    if user and user.get("gender"):
+        await message.answer(
+            "👑 <b>THRONE olamiga xush kelibsiz!</b>\n\n"
+            "Asosiy menyu:",
+            reply_markup=main_menu_keyboard()
+        )
+    else:
+        await message.answer(
+            "Jinsingizni tanlang:",
+            reply_markup=gender_keyboard()
+        )
+
+
+@router.message(CommandStart())
+async def start_handler(message: Message):
+    user = message.from_user
+
+    await create_user(
+        config.database_path,
+        user.id,
+        user.username,
+        user.first_name
+    )
+
+    if not await is_subscribed(message.bot, user.id):
         await message.answer(
             "👑 <b>THRONE olamiga xush kelibsiz!</b>\n\n"
             "Davom etish uchun rasmiy kanalimizga obuna bo‘ling.",
@@ -49,10 +79,7 @@ async def start_handler(message: Message):
         )
         return
 
-    await message.answer(
-        "Jinsingizni tanlang:",
-        reply_markup=gender_keyboard()
-    )
+    await show_next_step(message, user.id)
 
 
 @router.callback_query(F.data == "check_subscription")
@@ -62,34 +89,57 @@ async def check_subscription_handler(callback: CallbackQuery):
         callback.from_user.id
     ):
         await callback.answer(
-            "Avval kanalga obuna bo‘ling!",
+            "Avval rasmiy kanalga obuna bo‘ling!",
             show_alert=True
         )
         return
 
-    await callback.message.edit_text(
-        "Jinsingizni tanlang:",
-        reply_markup=gender_keyboard()
+    await callback.answer("Obuna tasdiqlandi!")
+
+    await show_next_step(
+        callback.message,
+        callback.from_user.id
     )
-    await callback.answer()
 
 
 @router.callback_query(
     F.data.in_({"gender_male", "gender_female"})
 )
 async def gender_handler(callback: CallbackQuery):
+    if not await is_subscribed(
+        callback.bot,
+        callback.from_user.id
+    ):
+        await callback.answer(
+            "Davom etish uchun kanalga obuna bo‘ling!",
+            show_alert=True
+        )
+        return
+
     gender = (
         "male"
         if callback.data == "gender_male"
         else "female"
     )
 
-    await callback.answer()
+    saved = await set_user_gender(
+        config.database_path,
+        callback.from_user.id,
+        gender
+    )
 
-    # Jinsni bazaga saqlash keyingi bosqichda ulanadi.
+    if not saved:
+        await callback.answer(
+            "Profil topilmadi. /start buyrug‘ini yuboring.",
+            show_alert=True
+        )
+        return
+
+    await callback.answer("Tanlov saqlandi!")
+
     await callback.message.edit_text(
         "👑 <b>THRONE olamiga xush kelibsiz!</b>\n\n"
         "Asosiy menyu:",
         reply_markup=main_menu_keyboard()
     )
-  
+    
