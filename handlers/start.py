@@ -49,12 +49,12 @@ async def show_next_step(message: Message, user_id: int):
         await message.answer(
             "👑 <b>THRONE olamiga xush kelibsiz!</b>\n\n"
             "Asosiy menyu:",
-            reply_markup=main_menu_keyboard()
+            reply_markup=await main_menu_keyboard()
         )
     else:
         await message.answer(
             "Jinsingizni tanlang:",
-            reply_markup=gender_keyboard()
+            reply_markup=await gender_keyboard()
         )
 
 
@@ -73,7 +73,7 @@ async def start_handler(message: Message):
         await message.answer(
             "👑 <b>THRONE olamiga xush kelibsiz!</b>\n\n"
             "Davom etish uchun rasmiy kanalimizga obuna bo‘ling.",
-            reply_markup=subscription_keyboard(
+            reply_markup=await subscription_keyboard(
                 config.official_channel
             )
         )
@@ -140,6 +140,6 @@ async def gender_handler(callback: CallbackQuery):
     await callback.message.edit_text(
         "👑 <b>THRONE olamiga xush kelibsiz!</b>\n\n"
         "Asosiy menyu:",
-        reply_markup=main_menu_keyboard()
+        reply_markup=await main_menu_keyboard()
     )
     
