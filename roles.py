@@ -1,347 +1,354 @@
 
-"""
-THRONE — 19 ta rol
+from dataclasses import dataclass
+from typing import Optional
 
-KRON: 8
-SOYA: 7
-YAKKA: 4
 
-Mexanika holatlari:
-confirmed — tasdiqlangan qoida
-historical — eski suhbatda qayd etilgan, yakuniyligi noaniq
-"""
+@dataclass(frozen=True)
+class Role:
+    key: str
+    name: str
+    faction: str
+    emoji: str
+    description: str
+    actions: tuple[str, ...] = ()
+
 
 FACTIONS = {
-    "KRON": {"name": "KRON", "emoji_key": "faction.kron"},
-    "SOYA": {"name": "SOYA", "emoji_key": "faction.soya"},
-    "YAKKA": {"name": "YAKKA", "emoji_key": "faction.yakka"},
+    "KRON": "👑",
+    "SOYA": "🌑",
+    "YAKKA": "⚔️",
 }
 
 
 ROLES = {
 
-    # =============== KRON — 8 ===============
+    # ==========================================
+    # KRON — 8 TA ROL
+    # ==========================================
 
-    "king": {
-        "name": "Shoh",
-        "faction": "KRON",
-        "emoji_key": "role.king",
-        "description": (
-            "Har kecha bitta o‘yinchini tekshirish yoki "
-            "bitta o‘yinchini o‘ldirishdan birini tanlaydi. "
-            "Bir kechada faqat bitta harakat bajaradi. "
-            "Birini tanlagach, ikkinchisi yopiladi."
+    "king": Role(
+        key="king",
+        name="Shoh",
+        faction="KRON",
+        emoji="👑",
+        description=(
+            "Har kecha ikkita harakatdan bittasini tanlaydi: "
+            "bir o'yinchini tekshirish yoki o'ldirish. "
+            "Bir kechada faqat bitta harakatni bajaradi. "
+            "Bir harakatni tanlagach, ikkinchisi shu kecha yopiladi."
         ),
-        "mechanics_status": "confirmed",
-        "actions": ["inspect", "kill"],
-    },
+        actions=("inspect", "kill"),
+    ),
 
-    "prince": {
-        "name": "Shahzoda",
-        "faction": "KRON",
-        "emoji_key": "role.prince",
-        "description": (
-            "Shohning vorisi. Shoh halok bo‘lsa, Shahzoda "
-            "uning o‘rnini egallaydi va Shohning tekshirish "
-            "qobiliyatini meros oladi."
+    "queen": Role(
+        key="queen",
+        name="Malika",
+        faction="KRON",
+        emoji="👸",
+        description=(
+            "Har kecha bitta o'yinchini tanlaydi va unga "
+            "500 Oltin yuboradi."
         ),
-        "mechanics_status": "confirmed",
-        "actions": ["inherit_king_inspection"],
-    },
+        actions=("send_gold",),
+    ),
 
-    "vizier": {
-        "name": "Vazir",
-        "faction": "KRON",
-        "emoji_key": "role.vizier",
-        "description": (
-            "Har ikki kechada bir marta KRON a'zosini "
-            "tekshirishi haqidagi mexanika eski suhbatda qayd etilgan."
+    "prince": Role(
+        key="prince",
+        name="Shahzoda",
+        faction="KRON",
+        emoji="🤴",
+        description=(
+            "Shohning vorisi. Shoh halok bo'lgandan keyin "
+            "uning tekshirish qobiliyatini meros qilib oladi."
         ),
-        "mechanics_status": "historical",
-        "actions": ["inspect_kron"],
-        "cooldown_nights": 2,
-    },
+        actions=("inherit_inspection",),
+    ),
 
-    "commander": {
-        "name": "Bosh qo‘mondon",
-        "faction": "KRON",
-        "emoji_key": "role.commander",
-        "description": (
-            "Tunda Shohni himoya qiladi. Himoyasi mutlaq emas, "
-            "barcha hujumlarni to‘xtata olmaydi."
+    "vizier": Role(
+        key="vizier",
+        name="Vazir",
+        faction="KRON",
+        emoji="📜",
+        description=(
+            "Har kecha Shohga kimni nishonga olish bo'yicha "
+            "maslahat beradi. Yakuniy qarorni Shohning o'zi qabul qiladi."
         ),
-        "mechanics_status": "confirmed",
-        "actions": ["protect_king"],
-    },
+        actions=("advise_king",),
+    ),
 
-    "queen": {
-        "name": "Malika",
-        "faction": "KRON",
-        "emoji_key": "role.queen",
-        "description": (
-            "Har kecha bitta o‘yinchiga 500 Oltin yuboradi."
+    "commander": Role(
+        key="commander",
+        name="Bosh qo'mondon",
+        faction="KRON",
+        emoji="🛡️",
+        description=(
+            "Har kecha Shohni himoya qiladi. "
+            "Uning himoyasi mutlaq emas va barcha hujumlarni "
+            "to'xtata olmaydi."
         ),
-        "mechanics_status": "historical",
-        "actions": ["send_gold"],
-        "gold_amount": 500,
-    },
+        actions=("protect_king",),
+    ),
 
-    "spy": {
-        "name": "Ayg‘oqchi",
-        "faction": "KRON",
-        "emoji_key": "role.spy",
-        "description": (
-            "Tanlangan o‘yinchi o‘z qobiliyatidan foydalanganmi "
-            "yoki yo‘qmi, shuni aniqlaydi."
+    "spy": Role(
+        key="spy",
+        name="Ayg'oqchi",
+        faction="KRON",
+        emoji="🕵️",
+        description=(
+            "Har kecha bitta o'yinchini kuzatadi va "
+            "u o'z qobiliyatidan foydalangan yoki foydalanmaganini aniqlaydi."
         ),
-        "mechanics_status": "historical",
-        "actions": ["check_ability_usage"],
-    },
+        actions=("check_ability",),
+    ),
 
-    "knight": {
-        "name": "Ritsar",
-        "faction": "KRON",
-        "emoji_key": "role.knight",
-        "description": (
-            "Bir hujumdan bir marta omon qolishi haqidagi "
-            "mexanika eski suhbatda qayd etilgan."
+    "knight": Role(
+        key="knight",
+        name="Ritsar",
+        faction="KRON",
+        emoji="⚔️",
+        description=(
+            "KRON fraksiyasiga mansub ritsar. "
+            "Maxsus harakatining tafsiloti tasdiqlanmagan."
         ),
-        "mechanics_status": "historical",
-        "actions": ["survive_one_attack"],
-        "survival_uses": 1,
-    },
+    ),
 
-    "civilian": {
-        "name": "Tinch aholi",
-        "faction": "KRON",
-        "emoji_key": "role.civilian",
-        "description": (
-            "Kunduzgi muhokama va ovoz berishda qatnashadi. "
-            "Tunda maxsus harakat bajarmaydi."
+    "civilian": Role(
+        key="civilian",
+        name="Tinch aholi",
+        faction="KRON",
+        emoji="👤",
+        description=(
+            "Maxsus tungi qobiliyatga ega emas. "
+            "Kunduzgi muhokama va ovoz berishda qatnashib, "
+            "KRON g'alabasi uchun kurashadi."
         ),
-        "mechanics_status": "confirmed",
-        "actions": [],
-    },
+    ),
 
+    # ==========================================
+    # SOYA — 7 TA ROL
+    # ==========================================
 
-    # =============== SOYA — 7 ===============
-
-    "sauron": {
-        "name": "Sauron",
-        "faction": "SOYA",
-        "emoji_key": "role.sauron",
-        "description": (
-            "Tirik bo‘lsa, SOYA hujumi uchun nishonni "
-            "faqat Sauron tanlaydi."
+    "sauron": Role(
+        key="sauron",
+        name="Sauron",
+        faction="SOYA",
+        emoji="👁️‍🗨️",
+        description=(
+            "Sauron tirik ekan, SOYA hujumining nishonini "
+            "faqat Sauron tanlaydi. U halok bo'lsa, "
+            "hujum huquqi navbatdagi tirik rahbarga o'tadi."
         ),
-        "mechanics_status": "confirmed",
-        "actions": ["choose_shadow_target"],
-        "attack_priority": 1,
-    },
+        actions=("shadow_attack",),
+    ),
 
-    "angmar": {
-        "name": "Angmar",
-        "faction": "SOYA",
-        "emoji_key": "role.angmar",
-        "description": (
-            "Sauron tirikligida qo‘shimcha ovoz beradi. "
-            "Sauron halok bo‘lsa, hujum huquqi Angmarga o‘tadi."
+    "angmar": Role(
+        key="angmar",
+        name="Angmar",
+        faction="SOYA",
+        emoji="🥶",
+        description=(
+            "Sauron tirikligida SOYA jamoasiga qo'shimcha ovoz beradi. "
+            "Sauron halok bo'lsa, hujum huquqini egallaydi."
         ),
-        "mechanics_status": "confirmed",
-        "actions": ["shadow_extra_vote", "lead_shadow_attack"],
-        "attack_priority": 2,
-    },
+        actions=("extra_vote", "shadow_attack"),
+    ),
 
-    "azog": {
-        "name": "Azog",
-        "faction": "SOYA",
-        "emoji_key": "role.azog",
-        "description": (
-            "Sauron tirikligida qo‘shimcha ovoz beradi. "
-            "Angmar ham halok bo‘lsa, hujum huquqi Azogga o‘tadi."
+    "azog": Role(
+        key="azog",
+        name="Azog",
+        faction="SOYA",
+        emoji="👹",
+        description=(
+            "Sauron tirikligida SOYA jamoasiga qo'shimcha ovoz beradi. "
+            "Sauron va Angmar halok bo'lsa, hujum huquqini egallaydi."
         ),
-        "mechanics_status": "confirmed",
-        "actions": ["shadow_extra_vote", "lead_shadow_attack"],
-        "attack_priority": 3,
-    },
+        actions=("extra_vote", "shadow_attack"),
+    ),
 
-    "bolg": {
-        "name": "Bolg",
-        "faction": "SOYA",
-        "emoji_key": "role.bolg",
-        "description": (
-            "Sauron tirikligida qo‘shimcha ovoz beradi. "
-            "Sauron, Angmar va Azog halok bo‘lsa, "
-            "hujum huquqi Bolgga o‘tadi."
+    "bolg": Role(
+        key="bolg",
+        name="Bolg",
+        faction="SOYA",
+        emoji="🪓",
+        description=(
+            "Sauron tirikligida SOYA jamoasiga qo'shimcha ovoz beradi. "
+            "Sauron, Angmar va Azog halok bo'lsa, "
+            "hujum huquqini egallaydi."
         ),
-        "mechanics_status": "confirmed",
-        "actions": ["shadow_extra_vote", "lead_shadow_attack"],
-        "attack_priority": 4,
-    },
+        actions=("extra_vote", "shadow_attack"),
+    ),
 
-    "shadow_watcher": {
-        "name": "Soya kuzatuvchisi",
-        "faction": "SOYA",
-        "emoji_key": "role.shadow_watcher",
-        "description": (
-            "Har kecha bitta o‘yinchini tanlaydi. "
-            "Uning oldiga kimdir kelgan-kelmaganini biladi. "
-            "Tashrif bo‘lsa, tashrif buyurgan shaxsning "
-            "kimligini emas, faqat rolini aniqlaydi. "
-            "Natija faqat unga maxfiy yuboriladi."
+    "shadow_watcher": Role(
+        key="shadow_watcher",
+        name="Soya kuzatuvchisi",
+        faction="SOYA",
+        emoji="🦇",
+        description=(
+            "Har kecha bitta o'yinchini tanlaydi. "
+            "Tanlangan o'yinchining oldiga kimdir kelgan-kelmaganini "
+            "biladi. Agar tashrif bo'lgan bo'lsa, tashrif buyurgan "
+            "shaxsning kimligini emas, faqat uning rolini aniqlaydi. "
+            "Natija faqat Soya kuzatuvchisiga maxfiy yuboriladi."
         ),
-        "mechanics_status": "confirmed",
-        "actions": ["observe_visitors"],
-    },
+        actions=("watch",),
+    ),
 
-    "false_ambassador": {
-        "name": "Soxta elchi",
-        "faction": "SOYA",
-        "emoji_key": "role.false_ambassador",
-        "description": (
-            "Tekshiruv vaqtida o‘zining haqiqiy rolini emas, "
-            "soxta rolini ko‘rsatadi."
+    "false_ambassador": Role(
+        key="false_ambassador",
+        name="Soxta elchi",
+        faction="SOYA",
+        emoji="🎭",
+        description=(
+            "Tekshiruv vaqtida o'zining haqiqiy rolini yashirib, "
+            "tekshiruvchiga soxta rol ko'rsatadi."
         ),
-        "mechanics_status": "confirmed",
-        "actions": ["hide_true_role"],
-    },
+        actions=("false_identity",),
+    ),
 
-    "trail_remover": {
-        "name": "Iz yo‘qotuvchi",
-        "faction": "SOYA",
-        "emoji_key": "role.trail_remover",
-        "description": (
-            "SOYA hujumidan keyin hujum izini yashiradi."
+    "trail_remover": Role(
+        key="trail_remover",
+        name="Iz yo'qotuvchi",
+        faction="SOYA",
+        emoji="🌫️",
+        description=(
+            "SOYA hujumidan keyin hujum izlarini yo'qotadi, "
+            "natijada hujumga oid izlarni aniqlash qiyinlashadi."
         ),
-        "mechanics_status": "historical",
-        "actions": ["hide_attack_trail"],
-    },
+        actions=("remove_traces",),
+    ),
 
+    # ==========================================
+    # YAKKA — 4 TA ROL
+    # ==========================================
 
-    # =============== YAKKA — 4 ===============
-
-    "hitman": {
-        "name": "Yollanma qotil",
-        "faction": "YAKKA",
-        "emoji_key": "role.hitman",
-        "description": (
-            "Har kecha bitta o‘yinchiga hujum qiladi. "
-            "Agar nishon himoyalanmagan bo‘lsa, halok bo‘ladi."
+    "hitman": Role(
+        key="hitman",
+        name="Yollanma qotil",
+        faction="YAKKA",
+        emoji="🗡️",
+        description=(
+            "Har kecha bitta o'yinchini nishonga oladi "
+            "va unga suiqasd uyushtiradi. "
+            "YAKKA fraksiyasida mustaqil o'ynaydi. "
+            "Boshqa YAKKA rollari bilan sherik emas."
         ),
-        "mechanics_status": "historical",
-        "actions": ["attack"],
-    },
+        actions=("attack",),
+    ),
 
-    "cook": {
-        "name": "Oshpaz",
-        "faction": "YAKKA",
-        "emoji_key": "role.cook",
-        "description": (
-            "Tanlangan o‘yinchiga uchta taom taklif qiladi. "
-            "Ulardan biri zaharlangan bo‘ladi. "
-            "Oshpaz qaysi taom zaharli ekanini bilmaydi "
-            "va tanlamaydi. Taomlardan birini mehmon tanlaydi. "
-            "Zahar keyingi tong ta'sir qilishi haqidagi qoida "
-            "ham eski suhbatda muhokama qilingan."
+    "cook": Role(
+        key="cook",
+        name="Oshpaz",
+        faction="YAKKA",
+        emoji="🍲",
+        description=(
+            "Oshpaz tanlangan o'yinchining oldiga boradi "
+            "va unga uchta taom taklif qiladi. "
+            "Taomlardan biri zaharlangan bo'lishi mumkin. "
+            "Oshpaz qaysi taom zaharlanganini tanlamaydi. "
+            "Tanlangan o'yinchi taomlardan birini tanlaydi."
         ),
-        "mechanics_status": "historical",
-        "actions": ["serve_three_dishes"],
-        "dish_count": 3,
-    },
+        actions=("serve_food",),
+    ),
 
-    "thief": {
-        "name": "O‘g‘ri",
-        "faction": "YAKKA",
-        "emoji_key": "role.thief",
-        "description": (
-            "Har kecha bitta o‘yinchidan 250 Oltin o‘g‘irlaydi. "
-            "Nishonda yetarli Oltin bo‘lmasa, o‘g‘irlik amalga oshmaydi."
+    "thief": Role(
+        key="thief",
+        name="O'g'ri",
+        faction="YAKKA",
+        emoji="🥷",
+        description=(
+            "Har kecha bitta o'yinchini tanlab, undan "
+            "250 Oltin o'g'irlaydi. O'g'irlangan Oltin "
+            "O'g'rining hisobiga o'tkaziladi."
         ),
-        "mechanics_status": "historical",
-        "actions": ["steal_gold"],
-        "gold_amount": 250,
-    },
+        actions=("steal_gold",),
+    ),
 
-    "treasurer": {
-        "name": "Xazinachi",
-        "faction": "YAKKA",
-        "emoji_key": "role.treasurer",
-        "description": (
-            "Har kecha bitta o‘yinchidan 250 Oltin soliq yig‘adi."
+    "treasurer": Role(
+        key="treasurer",
+        name="Xazinachi",
+        faction="YAKKA",
+        emoji="💰",
+        description=(
+            "Har kecha bitta o'yinchini tanlab, undan "
+            "250 Oltin soliq yig'adi. Yig'ilgan Oltin "
+            "Xazinachining hisobiga o'tkaziladi."
         ),
-        "mechanics_status": "historical",
-        "actions": ["collect_tax"],
-        "gold_amount": 250,
-    },
+        actions=("collect_tax",),
+    ),
 }
 
 
-# SOYA HUJUMI USTUVORLIGI
-SOYA_LEADERS = [
+# SOYA hujum huquqining ketma-ketligi
+SOYA_LEADERS = (
     "sauron",
     "angmar",
     "azog",
     "bolg",
-]
-
-
-SOYA_ATTACK_RULES = {
-    "sauron_alive": (
-        "Sauron tirik bo‘lsa, nishonni faqat Sauron tanlaydi. "
-        "Angmar, Azog va Bolg qo‘shimcha ovoz beradi."
-    ),
-    "leader_order": SOYA_LEADERS,
-    "transfer_rule": (
-        "Sauron halok bo‘lsa, hujum huquqi Angmar, "
-        "Azog va Bolg tartibida keyingi tirik rahbarga o‘tadi."
-    ),
-}
+)
 
 
 GENERAL_RULES = {
-    "night_death_role_reveal": (
-        "Tunda halok bo‘lgan o‘yinchining roli ertalab e'lon qilinadi."
+    "night_death_reveal": (
+        "Tunda halok bo'lgan o'yinchining roli ertalab e'lon qilinadi."
     ),
     "dead_player_actions": (
-        "Halok bo‘lgan o‘yinchi o‘yin tugaguncha "
+        "Halok bo'lgan o'yinchi o'yin tugaguncha "
         "harakat va ovoz berishda qatnashmaydi."
+    ),
+    "yakka_independent": (
+        "YAKKA rollari bir-biriga sherik emas. "
+        "Har biri mustaqil o'ynaydi."
     ),
 }
 
 
-def get_role(role_id: str):
-    return ROLES.get(role_id)
+def get_role(role_key: str) -> Optional[Role]:
+    return ROLES.get(role_key)
 
 
-def get_roles_by_faction(faction: str) -> dict:
-    return {
-        role_id: role
-        for role_id, role in ROLES.items()
-        if role["faction"] == faction
-    }
+def get_roles_by_faction(faction: str) -> list[Role]:
+    faction = faction.upper()
+    return [
+        role
+        for role in ROLES.values()
+        if role.faction == faction
+    ]
 
 
-def get_role_count() -> dict:
-    return {
-        faction: len(get_roles_by_faction(faction))
-        for faction in FACTIONS
-    }
+def get_role_count(faction: Optional[str] = None) -> int:
+    if faction is None:
+        return len(ROLES)
+
+    return len(get_roles_by_faction(faction))
 
 
-def get_soya_leader(alive_roles: list[str]):
-    for role_id in SOYA_LEADERS:
-        if role_id in alive_roles:
-            return role_id
+def get_soya_leader(alive_roles: list[str]) -> Optional[str]:
+    for leader in SOYA_LEADERS:
+        if leader in alive_roles:
+            return leader
+
     return None
 
 
+def get_role_emoji_defaults() -> dict[str, str]:
+    return {
+        role.key: role.emoji
+        for role in ROLES.values()
+    }
+
+
 def validate_roles() -> bool:
-    return (
-        len(ROLES) == 19
-        and get_role_count() == {
-            "KRON": 8,
-            "SOYA": 7,
-            "YAKKA": 4,
-        }
-    )
-    
+    expected = {
+        "KRON": 8,
+        "SOYA": 7,
+        "YAKKA": 4,
+    }
+
+    if len(ROLES) != 19:
+        return False
+
+    for faction, count in expected.items():
+        if get_role_count(faction) != count:
+            return False
+
+    return True
