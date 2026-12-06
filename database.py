@@ -193,3 +193,23 @@ async def get_user(database_path: str, user_id: int):
 
     return dict(row) if row else None
       
+
+async def set_user_gender(
+    database_path: str,
+    user_id: int,
+    gender: str
+) -> None:
+    if gender not in ("male", "female"):
+        raise ValueError("Noto‘g‘ri gender qiymati")
+
+    async with aiosqlite.connect(database_path) as db:
+        await db.execute(
+            """
+            UPDATE users
+            SET gender = ?
+            WHERE user_id = ?
+            """,
+            (gender, user_id)
+        )
+        await db.commit()
+    
