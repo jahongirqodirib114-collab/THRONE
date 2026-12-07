@@ -1,145 +1,70 @@
 
-from aiogram import Router, F
-from aiogram.filters import CommandStart
-from aiogram.types import Message, CallbackQuery
-from aiogram.exceptions import TelegramBadRequest
+from typing import Sequence
 
-from config import load_config
-from database import (
-    create_user,
-    get_user,
-    set_user_gender,
-)
-from keyboards import (
-    subscription_keyboard,
-    gender_keyboard,
-    main_menu_keyboard,
-)
-
-router = Router()
-config = load_config()
+from role_assignment import assign_roles
+from roles import ROLES
 
 
-async def is_subscribed(bot, user_id: int) -> bool:
-    try:
-        member = await bot.get_chat_member(
-            chat_id=config.official_channel,
-            user_id=user_id
-        )
-
-        return (
-            member.status in ("member", "administrator", "creator")
-            or (
-                member.status == "restricted"
-                and member.is_member
-            )
-        )
-
-    except TelegramBadRequest:
-        return False
+MAX_SPECIAL_ROLES = 19
 
 
-async def show_next_step(message: Message, user_id: int):
-    user = await get_user(
-        config.database_path,
-        user_id
-    )
+def get_civilian_role_key() -> str:
+    """ROLES ichidan Tinch aholi rolining kalitini topadi."""
 
-    if user and user.get("gender"):
-        await message.answer(
-            "👑 <b>THRONE olamiga xush kelibsiz!</b>\n\n"
-            "Asosiy menyu:",
-            reply_markup=await main_menu_keyboard()
-        )
-    else:
-        await message.answer(
-            "Jinsingizni tanlang:",
-            reply_markup=await gender_keyboard()
-        )
+    for role_key, role in ROLES.items():
+        if role.name.strip().lower() == "tinch aholi":
+            return role_key
 
-
-@router.message(CommandStart())
-async def start_handler(message: Message):
-    user = message.from_user
-
-    await create_user(
-        config.database_path,
-        user.id,
-        user.username,
-        user.first_name
-    )
-
-    if not await is_subscribed(message.bot, user.id):
-        await message.answer(
-            "👑 <b>THRONE olamiga xush kelibsiz!</b>\n\n"
-            "Davom etish uchun rasmiy kanalimizga obuna bo‘ling.",
-            reply_markup=await subscription_keyboard(
-                config.official_channel
-            )
-        )
-        return
-
-    await show_next_step(message, user.id)
-
-
-@router.callback_query(F.data == "check_subscription")
-async def check_subscription_handler(callback: CallbackQuery):
-    if not await is_subscribed(
-        callback.bot,
-        callback.from_user.id
-    ):
-        await callback.answer(
-            "Avval rasmiy kanalga obuna bo‘ling!",
-            show_alert=True
-        )
-        return
-
-    await callback.answer("Obuna tasdiqlandi!")
-
-    await show_next_step(
-        callback.message,
-        callback.from_user.id
+    raise ValueError(
+        "roles.py ichida 'Tinch aholi' roli topilmadi."
     )
 
 
-@router.callback_query(
-    F.data.in_({"gender_male", "gender_female"})
-)
-async def gender_handler(callback: CallbackQuery):
-    if not await is_subscribed(
-        callback.bot,
-        callback.from_user.id
-    ):
-        await callback.answer(
-            "Davom etish uchun kanalga obuna bo‘ling!",
-            show_alert=True
+def prepare_game_roles(player_ids: Sequence[int]) -> dict:
+    """
+    O'yinchilarga rollarni taqsimlash.
+
+    19 nafargacha:
+        Mavjud rollar o'yinchilarga beriladi.
+
+    19 nafardan oshsa:
+        19 ta asosiy rol beriladi,
+        qolgan o'yinchilar Tinch aholi bo'ladi.
+    """
+
+    players = list(player_ids)
+
+    if len(players) < 2:
+        raise ValueError(
+            "O'yinni boshlash uchun kamida 2 nafar o'yinchi kerak."
         )
-        return
 
-    gender = (
-        "male"
-        if callback.data == "gender_male"
-        else "female"
-    )
-
-    saved = await set_user_gender(
-        config.database_path,
-        callback.from_user.id,
-        gender
-    )
-
-    if not saved:
-        await callback.answer(
-            "Profil topilmadi. /start buyrug‘ini yuboring.",
-            show_alert=True
+    if len(set(players)) != len(players):
+        raise ValueError(
+            "O'yinchilar ro'yxatida takroriy ID mavjud."
         )
-        return
 
-    await callback.answer("Tanlov saqlandi!")
+    if len(ROLES) != MAX_SPECIAL_ROLES:
+        raise ValueError(
+            f"ROLES ichida {MAX_SPECIAL_ROLES} ta rol bo'lishi kerak. "
+            f"Hozir {len(ROLES)} ta."
+        )
 
-    await callback.message.edit_text(
-        "👑 <b>THRONE olamiga xush kelibsiz!</b>\n\n"
-        "Asosiy menyu:",
-        reply_markup=await main_menu_keyboard()
-    )
+    role_keys = list(ROLES.keys())
+    civilian_key = get_civilian_role_key()
+
+    if len(players) > MAX_SPECIAL_ROLES:
+        civilian_count = len(players) - MAX_SPECIAL_ROLES
+
+        role_keys.extend(
+            [civilian_key] * civilian_count
+        )
+
+    return assign_roles(players, role_keys)
+
+
+def get_assigned_role(player_id: int, assignments: dict):
+    """O'yinchining berilgan rolini qaytaradi."""
+
+    return assignments.get(player_id)
     
