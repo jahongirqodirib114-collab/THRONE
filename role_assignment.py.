@@ -1,0 +1,180 @@
+
+import secrets
+from collections import Counter
+from typing import Sequence
+
+from roles import ROLES, get_role, get_partners
+
+
+def assign_roles(
+    player_ids: Sequence[int],
+    role_keys: Sequence[str],
+) -> dict[int, str]:
+    """
+    O'yinchilarga rollarni tasodifiy taqsimlaydi.
+
+    player_ids:
+        O'yinchilarning Telegram ID raqamlari.
+
+    role_keys:
+        Taqsimlanadigan rollar kalitlari.
+        Takroriy rol faqat ataylab berilgan bo'lsa ishlatiladi.
+
+    Natija:
+        {player_id: role_key}
+    """
+
+    players = list(player_ids)
+    roles = list(role_keys)
+
+    if not players:
+        raise ValueError("O'yinchilar ro'yxati bo'sh.")
+
+    if len(players) != len(set(players)):
+        raise ValueError("O'yinchilar ro'yxatida takroriy ID bor.")
+
+    if len(players) != len(roles):
+        raise ValueError(
+            "O'yinchilar soni va rollar soni teng bo'lishi kerak. "
+            f"O'yinchilar: {len(players)}, rollar: {len(roles)}."
+        )
+
+    unknown_roles = [
+        role_key for role_key in roles
+        if get_role(role_key) is None
+    ]
+
+    if unknown_roles:
+        raise ValueError(
+            f"Noma'lum rollar mavjud: {unknown_roles}"
+        )
+
+    shuffled_players = players.copy()
+    shuffled_roles = roles.copy()
+
+    secrets.SystemRandom().shuffle(shuffled_players)
+    secrets.SystemRandom().shuffle(shuffled_roles)
+
+    return dict(zip(shuffled_players, shuffled_roles))
+
+
+def create_role_pool(
+    role_counts: dict[str, int],
+) -> list[str]:
+    """
+    Rollarning kerakli soniga qarab o'yin uchun rol ro'yxatini yaratadi.
+
+    Misol:
+        {
+            "king": 1,
+            "sauron": 1,
+            "civilian": 5
+        }
+    """
+
+    if not role_counts:
+        raise ValueError("Rol taqsimoti bo'sh.")
+
+    role_pool = []
+
+    for role_key, count in role_counts.items():
+        if get_role(role_key) is None:
+            raise ValueError(
+                f"Bunday rol mavjud emas: {role_key}"
+            )
+
+        if not isinstance(count, int) or isinstance(count, bool):
+            raise ValueError(
+                f"{role_key} uchun rol soni butun son bo'lishi kerak."
+            )
+
+        if count < 0:
+            raise ValueError(
+                f"{role_key} uchun manfiy son berib bo'lmaydi."
+            )
+
+        role_pool.extend([role_key] * count)
+
+    if not role_pool:
+        raise ValueError("Rol ro'yxatida hech qanday rol yo'q.")
+
+    return role_pool
+
+
+def get_player_role(
+    assignments: dict[int, str],
+    player_id: int,
+) -> str | None:
+    """O'yinchining rolini qaytaradi."""
+
+    return assignments.get(player_id)
+
+
+def get_player_partners(
+    assignments: dict[int, str],
+    player_id: int,
+) -> list[int]:
+    """
+    O'yinchining maxfiy sheriklari ID raqamlarini qaytaradi.
+
+    Bir fraksiyaga tegishli bo'lishning o'zi sheriklik emas.
+    Faqat roles.py ichidagi PARTNERSHIP_GROUPS hisobga olinadi.
+    """
+
+    player_role = get_player_role(assignments, player_id)
+
+    if player_role is None:
+        return []
+
+    partner_roles = set(get_partners(player_role))
+
+    if not partner_roles:
+        return []
+
+    return [
+        other_player_id
+        for other_player_id, other_role in assignments.items()
+        if other_player_id != player_id
+        and other_role in partner_roles
+    ]
+
+
+def get_faction_players(
+    assignments: dict[int, str],
+    faction: str,
+) -> list[int]:
+    """Berilgan fraksiyadagi o'yinchilar ID raqamlarini qaytaradi."""
+
+    faction = faction.upper()
+
+    return [
+        player_id
+        for player_id, role_key in assignments.items()
+        if ROLES[role_key].faction == faction
+    ]
+
+
+def count_assigned_roles(
+    assignments: dict[int, str],
+) -> dict[str, int]:
+    """Taqsimlangan rollar sonini hisoblaydi."""
+
+    return dict(Counter(assignments.values()))
+
+
+def validate_assignments(
+    assignments: dict[int, str],
+) -> bool:
+    """Taqsimot to'g'riligini tekshiradi."""
+
+    if not assignments:
+        return False
+
+    for player_id, role_key in assignments.items():
+        if not isinstance(player_id, int):
+            return False
+
+        if get_role(role_key) is None:
+            return False
+
+    return True
